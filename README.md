@@ -8,16 +8,16 @@ campeón del proyecto [house_pricing_A](https://github.com/25007402-mls/house_pr
 ```
 house_pricing_A_api/
 ├── app/
-│   ├── main.py          # Instancia FastAPI y registro de routers
-│   ├── config.py        # Rutas y configuración
-│   ├── schemas.py       # Esquemas Pydantic de entrada/salida
-│   ├── model.py         # Carga del modelo y predicción
-│   └── routers/
-│       ├── health.py    # GET /health
-│       └── predict.py   # POST /predict
-├── models/              # Copia exportada del modelo champion (.joblib)
-├── postman/             # Colección de Postman para probar el API
+│   ├── main.py                 # Instancia de FastAPI y registro de rutas
+│   ├── api/routes/
+│   │   ├── health.py           # Estado del servicio y del modelo cargado
+│   │   └── predict.py          # Predicción de SalePrice
+│   ├── core/config.py          # Rutas del modelo, versión y metadatos
+│   ├── schemas/prediction.py   # Esquemas Pydantic de entrada y salida
+│   └── services/model.py       # Carga del modelo y predicción
+├── models/                     # Aquí irá la copia del modelo champion
 ├── requirements.txt
+├── CLAUDE.md                   # Contexto para sesiones de Claude Code
 └── README.md
 ```
 
@@ -66,4 +66,4 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 En Postman: método `POST`, URL `http://127.0.0.1:8000/predict`, pestaña
 *Body* → *raw* → *JSON*, y pegar los datos de la casa. La colección para
-importar estará en `postman/`.
+importar se agregará más adelante.
