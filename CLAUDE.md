@@ -16,18 +16,28 @@ Prices) con el modelo campeón del proyecto hermano **house_pricing_A**
 
 ## Estado actual
 
-Solo existe la **estructura**: cada archivo de `app/` tiene únicamente un docstring
-que describe su propósito; no hay código del servicio. `models/` está vacía.
+Implementado y probado (local, con el entorno `env_house_pricing_a`):
+
+- `POST /saludar`: ejemplo de clase; body `{"name": ...}` → `{"mensaje": "Hola <name>, un saludo"}`.
+- `POST /predict_one_row`: body = una fila cruda con los nombres de `test.csv`
+  (80 columnas, todas opcionales y con `null`; llaves desconocidas → 422; `{}`
+  se acepta y predice con imputación, igual que en la versión del maestro).
+  Respuesta `{"prediccion": float, "timestamp": hora de Guatemala}`. Verificado:
+  las 1,459 filas de test.csv dan las mismas predicciones que el pipeline por lote.
+- `models/inference_pipeline.joblib` copiado y versionado; se carga al iniciar.
+- Pendiente: `GET /health` (solo docstring), entorno propio, repo en GitHub.
 
 ```
 house_pricing_A_api/
 ├── app/
 │   ├── main.py                 # Instancia de FastAPI y registro de rutas
 │   ├── api/routes/
+│   │   ├── saludar.py          # POST /saludar: ejemplo de clase
 │   │   ├── health.py           # GET /health: estado del servicio y del modelo cargado
-│   │   └── predict.py          # POST /predict: predicción de SalePrice
+│   │   └── predict.py          # POST /predict_one_row: predicción de una vivienda
 │   ├── core/config.py          # Rutas del modelo, versión y metadatos
 │   ├── schemas/prediction.py   # Esquemas Pydantic de entrada y salida
+│   ├── schemas/saludo.py       # Esquemas de /saludar
 │   └── services/model.py       # Carga del modelo y predicción
 ├── models/                     # Copia del modelo champion (.joblib)
 ├── requirements.txt
@@ -69,9 +79,8 @@ Decisiones ya tomadas por el usuario:
 ## Próximos pasos (cuando el usuario los pida)
 
 1. Decidir entorno (aún no hay uno propio; el de entrenamiento es `env_house_pricing_a`).
-2. Copiar el modelo a `models/`.
-3. Implementar config, schemas, servicio y rutas; probar con `/docs` y Postman.
-4. Más adelante: Dockerfile, repo en GitHub.
+2. Implementar `GET /health`.
+3. Más adelante: Dockerfile, repo en GitHub.
 
 ## Reglas de trabajo del usuario
 

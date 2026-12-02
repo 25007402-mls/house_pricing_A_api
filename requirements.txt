@@ -2,6 +2,7 @@
 fastapi
 uvicorn[standard]
 pydantic
+tzdata==2026.5  # zona horaria America/Guatemala (Windows y Docker no la traen)
 
 # Necesarias para cargar el modelo: deben coincidir con las del entrenamiento
 # (house_pricing_A) para que joblib pueda deserializar el pipeline.
