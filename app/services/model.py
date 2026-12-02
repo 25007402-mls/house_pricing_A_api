@@ -17,15 +17,20 @@ NUMERIC_COLUMNS = [
 ]
 
 
-def predict_one_row(house: HouseFeatures) -> float:
-    """Predice SalePrice (en dólares) para una vivienda.
+def predict_many(houses: list[HouseFeatures]) -> list[float]:
+    """Predice SalePrice (en dólares) para varias viviendas, en el mismo orden.
 
-    Arma un DataFrame de una fila con los nombres originales de las columnas y
-    se lo pasa al pipeline, que selecciona las 30 que usa, imputa los nulos,
-    transforma y predice.
+    Arma un DataFrame con una fila por vivienda y los nombres originales de las
+    columnas, y se lo pasa al pipeline, que selecciona las 30 que usa, imputa
+    los nulos, transforma y predice.
     """
-    row = pd.DataFrame([house.model_dump(by_alias=True)])
+    rows = pd.DataFrame([house.model_dump(by_alias=True) for house in houses])
     # Un null en una columna numérica llega como None (tipo object): se
     # convierte a float con NaN, como queda al leer el CSV con pandas.
-    row[NUMERIC_COLUMNS] = row[NUMERIC_COLUMNS].astype(float)
-    return float(pipeline.predict(row)[0])
+    rows[NUMERIC_COLUMNS] = rows[NUMERIC_COLUMNS].astype(float)
+    return [float(price) for price in pipeline.predict(rows)]
+
+
+def predict_one(house: HouseFeatures) -> float:
+    """Predice SalePrice (en dólares) para una vivienda."""
+    return predict_many([house])[0]

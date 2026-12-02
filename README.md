@@ -11,7 +11,7 @@ house_pricing_A_api/
 │   ├── main.py                 # Instancia de FastAPI y registro de rutas
 │   ├── api/routes/
 │   │   ├── health.py           # Estado del servicio y del modelo cargado
-│   │   └── predict.py          # Predicción de SalePrice (POST /predict_one_row)
+│   │   └── predict.py          # POST /predict_one_row y /predict_multiple_rows
 │   ├── core/config.py          # Rutas del modelo, versión y metadatos
 │   ├── schemas/prediction.py   # Esquemas Pydantic de entrada y salida
 │   └── services/model.py       # Carga del modelo y predicción
@@ -74,3 +74,27 @@ Respuesta: el precio estimado en dólares y la fecha y hora de la solicitud, en 
 En Postman: método `POST`, URL `http://127.0.0.1:8000/predict_one_row`, pestaña
 *Body* → *raw* → *JSON*, y pegar los datos de la casa. En `/docs` el endpoint
 trae un ejemplo completo (la primera fila de `test.csv`).
+
+**Predicción de varias viviendas** (`POST /predict_multiple_rows`): recibe un
+arreglo JSON de viviendas, cada una con el mismo formato de `/predict_one_row`,
+y las predice todas en una sola llamada al modelo.
+
+```json
+[
+  {"Id": 1461, "MSSubClass": 20, "...": "..."},
+  {"Id": 1462, "MSSubClass": 20, "...": "..."}
+]
+```
+
+Responde un arreglo con un resultado por vivienda, en el mismo orden: un `uuid`
+aleatorio, la predicción y el timestamp de la solicitud (igual para todo el lote).
+
+```json
+[
+  {"uuid": "bd6cf9f6-b309-4677-af71-3ab9921eb788", "prediccion": 123015.07, "timestamp": "2026-12-01T18:32:02.386911-06:00"},
+  {"uuid": "509c2da6-3e9f-4cfd-aa8a-e2e9cd318095", "prediccion": 152817.85, "timestamp": "2026-12-01T18:32:02.386911-06:00"}
+]
+```
+
+Si el arreglo viene vacío o alguna vivienda es inválida, responde 422 y no
+predice ninguna; el error indica la posición, por ejemplo `["body", 1, "GrLivAre"]`.

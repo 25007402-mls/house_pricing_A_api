@@ -9,8 +9,8 @@ Prices) con el modelo campeón del proyecto hermano **house_pricing_A**
 (`../house_pricing_A`, repo https://github.com/25007402-mls/house_pricing_A).
 
 - Carpeta **hermana** de house_pricing_A y **repositorio git independiente**
-  (rama `main`, solo local; todavía **no** existe repo en GitHub — no crearlo ni
-  hacer push sin que el usuario lo pida).
+  (remoto `origin` = https://github.com/25007402-mls/house_pricing_A_api, rama
+  `main`; no hacer push sin que el usuario lo pida).
 - Es un proyecto de clase: el usuario replica los pasos de su maestro. Antes de
   agregar extras (Dockerfile, tests, entorno nuevo, Postman, CI) **preguntar**.
 
@@ -24,8 +24,12 @@ Implementado y probado (local, con el entorno `env_house_pricing_a`):
   se acepta y predice con imputación, igual que en la versión del maestro).
   Respuesta `{"prediccion": float, "timestamp": hora de Guatemala}`. Verificado:
   las 1,459 filas de test.csv dan las mismas predicciones que el pipeline por lote.
+- `POST /predict_multiple_rows`: body = arreglo de filas como las de
+  `/predict_one_row` (mínimo 1); respuesta = arreglo `[{"uuid", "prediccion",
+  "timestamp"}]` en el mismo orden, uuid4 por fila y el mismo timestamp para el
+  lote. Una sola llamada al modelo (`predict_many`).
 - `models/inference_pipeline.joblib` copiado y versionado; se carga al iniciar.
-- Pendiente: `GET /health` (solo docstring), entorno propio, repo en GitHub.
+- Pendiente: `GET /health` (solo docstring), entorno propio.
 
 ```
 house_pricing_A_api/
@@ -34,7 +38,7 @@ house_pricing_A_api/
 │   ├── api/routes/
 │   │   ├── saludar.py          # POST /saludar: ejemplo de clase
 │   │   ├── health.py           # GET /health: estado del servicio y del modelo cargado
-│   │   └── predict.py          # POST /predict_one_row: predicción de una vivienda
+│   │   └── predict.py          # POST /predict_one_row y /predict_multiple_rows
 │   ├── core/config.py          # Rutas del modelo, versión y metadatos
 │   ├── schemas/prediction.py   # Esquemas Pydantic de entrada y salida
 │   ├── schemas/saludo.py       # Esquemas de /saludar
@@ -80,7 +84,7 @@ Decisiones ya tomadas por el usuario:
 
 1. Decidir entorno (aún no hay uno propio; el de entrenamiento es `env_house_pricing_a`).
 2. Implementar `GET /health`.
-3. Más adelante: Dockerfile, repo en GitHub.
+3. Más adelante: Dockerfile.
 
 ## Reglas de trabajo del usuario
 

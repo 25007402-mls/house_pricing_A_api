@@ -1,6 +1,7 @@
-"""Esquemas Pydantic de entrada y salida de POST /predict_one_row.
+"""Esquemas Pydantic de entrada y salida de POST /predict_one_row y
+POST /predict_multiple_rows.
 
-La entrada es una fila cruda de la tabla de Kaggle House Prices: las 80 columnas
+Cada vivienda de la entrada es una fila cruda de la tabla de Kaggle House Prices: las 80 columnas
 de test.csv (79 variables + Id), con los mismos nombres. Todas son opcionales y
 aceptan null, porque el pipeline imputa los faltantes; el pipeline solo usa las
 30 de MODEL_FEATURES y descarta las demás. No se aceptan llaves desconocidas,
@@ -12,6 +13,7 @@ código como FirstFlrSF, SecondFlrSF y ThreeSsnPorch.
 """
 
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -193,5 +195,13 @@ class HouseFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     """Precio estimado y momento en que se solicitó la predicción."""
 
+    prediccion: float = Field(description="SalePrice estimado, en dólares")
+    timestamp: datetime = Field(description="Fecha y hora de la solicitud, en hora de Guatemala")
+
+
+class RowPrediction(BaseModel):
+    """Resultado de una vivienda en POST /predict_multiple_rows."""
+
+    uuid: UUID = Field(description="Identificador único de esta predicción")
     prediccion: float = Field(description="SalePrice estimado, en dólares")
     timestamp: datetime = Field(description="Fecha y hora de la solicitud, en hora de Guatemala")
